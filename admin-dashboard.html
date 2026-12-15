@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BridgeBet.Platform Admin</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b1a2e;--pn:#12263a;--pn2:#0f2036;--bd:#24405f;--tx:#e9eef5;--mu:#8fa3bd;--gr:#14a15a;--gd:#d9b24a;--rd:#e0675f}
+html,body{min-height:100%;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #2a4468;border-radius:8px;background:var(--pn2);min-height:42px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gr)}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px;font-weight:600}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:800;background:var(--gr);color:#04170c;min-height:42px}
+.btn.alt{background:#1b3149;color:var(--tx);border:1px solid #355274}.btn.gold{background:var(--gd);color:#2b2108}.btn:disabled{opacity:.5;pointer-events:none}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.c-g{background:#16351f;color:#6fd07c}.c-y{background:#3a3114;color:#e3c466}.c-r{background:#3d1a1a;color:#f08a82}.c-b{background:#16304f;color:#8fb8f0}
+.err{background:rgba(224,103,95,.12);border:1px solid rgba(224,103,95,.35);color:#f4a6a0;border-radius:10px;padding:11px 13px;font-size:13px;margin:10px 0;display:none}.err.show{display:block}
+.ok{background:rgba(20,161,90,.12);border:1px solid rgba(20,161,90,.35);color:#7be0a8;border-radius:10px;padding:11px 13px;font-size:13px;margin:10px 0;display:none}.ok.show{display:block}
+
+body{display:flex;min-height:100vh}
+.side{width:210px;flex:none;background:#0a1626;border-right:1px solid var(--bd);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.side .lg{font-weight:900;font-size:17px;margin:0 8px 16px}.side .lg span{color:var(--gr)}.side .lg small{display:block;color:var(--mu);font-size:11px;font-weight:600;margin-top:2px}
+.nav{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;color:#a9bbd2;font-weight:600}.nav.on{background:#173456;color:#fff;font-weight:800}
+.who{margin-top:auto;border-top:1px solid var(--bd);padding:12px 8px 0;font-size:12px;color:var(--mu);word-break:break-all}.who button{margin-top:8px;width:100%}
+.main{flex:1;min-width:0;padding:24px 28px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:23px;font-weight:800}.sub{color:var(--mu);margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.k{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:15px}.k .l{color:var(--mu);font-size:12px}.k .v{font-size:22px;font-weight:800;margin:6px 0;word-break:break-word}.k .s{color:var(--mu);font-size:12px}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:16px}.pn h3{font-size:15px;margin-bottom:10px}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:12px}.two{display:grid;grid-template-columns:340px 1fr;gap:12px;align-items:start}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:560px}
+th{background:var(--pn2);color:var(--mu);text-align:left;padding:10px 12px;font-weight:600;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #1b3150;vertical-align:middle}tr:last-child td{border-bottom:0}
+.empty{color:var(--mu);padding:18px 4px;text-align:center}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:70px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{background:none;border:1px solid transparent;color:#a9bbd2;padding:7px 13px;border-radius:8px;font-weight:600}.tabs button.on{background:#173456;color:#fff;border-color:var(--bd)}
+.mini{padding:6px 10px;min-height:0;font-size:12px}.sec{display:none;flex-direction:column;gap:16px}.sec.on{display:flex}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:#173456;border:1px solid var(--bd);padding:11px 16px;border-radius:10px;display:none;z-index:9}
+@media(max-width:860px){body{flex-direction:column}.side{width:auto;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:10px;align-items:center}.side .lg,.who{display:none}.cols,.two{grid-template-columns:1fr}.main{padding:16px}}
+</style></head><body>
+<aside class="side"><div class="lg">BridgeBet<span>.Platform</span><small>ADMIN</small></div>
+<button class="nav on" data-tab="overview">Overview</button><button class="nav" data-tab="payments">Payments</button><button class="nav" data-tab="bets">Bets</button><button class="nav" data-tab="matches">Matches &amp; results</button><button class="nav" data-tab="players">Players</button><button class="nav" data-tab="jackpot">Jackpot</button><button class="nav" data-tab="settings">Settings</button><button class="nav" data-tab="conn">Connection</button>
+<div class="who"><span id="who">...</span><button class="btn alt mini" id="out">Sign out</button></div></aside>
+<main class="main">
+<div id="banner" class="err"></div>
+
+<section class="sec on" id="s-overview"><div><h1>Overview</h1><div class="sub">Today, all countries (live)</div></div>
+<div class="kpis"><div class="k"><div class="l">Players</div><div class="v" id="k-pl">-</div><div class="s">registered accounts</div></div>
+<div class="k"><div class="l">Deposits today</div><div class="v" id="k-dep">-</div><div class="s">paid via M-Pesa</div></div>
+<div class="k"><div class="l">Withdrawals today</div><div class="v" id="k-wd">-</div><div class="s" id="k-tax">paid out</div></div>
+<div class="k"><div class="l">Pending payments</div><div class="v" id="k-pend">-</div><div class="s">waiting for M-Pesa</div></div>
+<div class="k"><div class="l">Player balances</div><div class="v" id="k-bal">-</div><div class="s">owed to players (latest 200)</div></div>
+<div class="k"><div class="l">Active players</div><div class="v" id="k-act">-</div><div class="s" id="k-sus">0 suspended</div></div>
+<div class="k"><div class="l">New today</div><div class="v" id="k-new">-</div><div class="s" id="k-wk">this week</div></div></div>
+<div class="cols"><div class="pn"><h3>Recent payments</h3><div class="wrap" id="o-recent"></div></div><div class="pn"><h3>Needs attention</h3><div id="o-att"></div></div></div>
+<div class="cols"><div class="pn"><h3>New players, last 7 days</h3><div id="o-chart"></div></div><div class="pn"><h3>Recent registrations</h3><div id="o-reg"></div></div></div></section>
+
+<section class="sec" id="s-payments"><div><h1>Payments</h1><div class="sub">Deposits, withdrawals and tax payments (latest 100 each)</div></div>
+<div class="tabs" id="pf"><button class="on" data-f="all">All</button><button data-f="deposit">Deposits</button><button data-f="withdrawal">Withdrawals</button><button data-f="tax">Tax payments</button><button data-f="failed">Failed</button></div>
+<div class="pn"><div class="wrap" id="p-table"></div></div></section>
+
+<section class="sec" id="s-bets"><div><h1>Bets</h1><div class="sub">Latest 100 sports bets. Winners are paid by the server when a match is settled.</div></div>
+<div class="tabs" id="bf"><button class="on" data-f="all">All</button><button data-f="open">Open</button><button data-f="won">Won</button><button data-f="lost">Lost</button><button data-f="void">Void</button></div>
+<div class="pn"><div class="wrap" id="b-table"></div></div></section>
+
+<section class="sec" id="s-matches"><div><h1>Matches &amp; results</h1><div class="sub">Matches you post appear for every player. Settling bets runs on the server.</div></div>
+<div class="two"><div class="pn"><h3>Post a match</h3>
+<label for="m-lg">League</label><input id="m-lg" placeholder="e.g. Premier League">
+<div class="row"><div><label for="m-h">Home team</label><input id="m-h"></div><div><label for="m-a">Away team</label><input id="m-a"></div></div>
+<label for="m-ko">Kick-off</label><input id="m-ko" type="datetime-local">
+<div class="row"><div><label for="m-1">Odds 1</label><input id="m-1" type="number" step="0.01" min="1.01"></div><div><label for="m-x">Odds X</label><input id="m-x" type="number" step="0.01" min="1.01"></div><div><label for="m-2">Odds 2</label><input id="m-2" type="number" step="0.01" min="1.01"></div></div>
+<button class="btn" id="m-post" style="width:100%;margin-top:14px">Post match</button></div>
+<div class="pn"><h3>Posted matches</h3><div class="wrap" id="m-table"></div></div></div></section>
+
+<section class="sec" id="s-players"><div><h1>Players</h1><div class="sub">Latest 200 accounts. Balances can only be changed by the server.</div></div>
+<div class="pn"><input id="pl-q" placeholder="Search by phone or name" style="max-width:340px;margin-bottom:12px"><div class="wrap" id="pl-table"></div></div></section>
+
+<section class="sec" id="s-jackpot"><div><h1>Weekly jackpot</h1><div class="sub">Players pick 7 results. Winners are paid by the server after you publish.</div></div>
+<div class="pn" id="j-cur"></div>
+<div class="two"><div class="pn"><h3>Create the jackpot</h3>
+<label for="j-prize">Prize</label><input id="j-prize" type="number" min="1" value="300000">
+<label for="j-fee">Entry fee</label><input id="j-fee" type="number" min="1" value="50">
+<label for="j-fx">7 games, one per line (Home v Away)</label><textarea id="j-fx" rows="7"></textarea>
+<button class="btn gold" id="j-create" style="width:100%;margin-top:14px">Create / replace jackpot</button></div>
+<div class="pn"><h3>Publish results</h3><div id="j-res"></div></div></div></section>
+<section class="sec" id="s-settings"><div><h1>Settings</h1><div class="sub">Saved to Firestore (siteConfig/settings). Your server must read and enforce these values.</div></div>
+<div class="pn" style="max-width:560px"><div class="row"><div><label for="st-bonus">Deposit bonus (%)</label><input id="st-bonus" type="number" min="0" max="100"></div><div><label for="st-tax">Withdrawal tax (%)</label><input id="st-tax" type="number" min="0" max="100"></div></div>
+<div class="row"><div><label for="st-stake">Minimum bet stake</label><input id="st-stake" type="number" min="1"></div><div><label for="st-legs">Maximum selections per bet</label><input id="st-legs" type="number" min="1"></div></div>
+<label for="st-note">Announcement (shown to players, optional)</label><input id="st-note" maxlength="200" placeholder="e.g. M-Pesa maintenance tonight 2am">
+<label for="st-mt">Maintenance mode</label><select id="st-mt"><option value="off">Off - site is open</option><option value="on">On - block deposits, bets and withdrawals</option></select>
+<button class="btn" id="st-save" style="width:100%;margin-top:14px">Save settings</button><div class="sub" id="st-info" style="margin-top:10px"></div></div></section>
+
+<section class="sec" id="s-conn"><div><h1>Connection</h1><div class="sub">Checks that this admin account can read each collection.</div></div>
+<div class="pn" style="max-width:640px"><div id="c-info" style="margin-bottom:12px"></div><button class="btn alt" id="c-run">Run check</button><div id="c-out" style="margin-top:12px"></div></div></section>
+</main><div id="toast"></div>
+<script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n0=x=>Number(x||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const fT=t=>{if(!t)return '-'; const d=new Date(t); return isNaN(d)? '-': d.toLocaleString([],{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})};
+const mask=p=>{p=String(p||'');return p.length>8?'+'+p.slice(0,3)+' '+p.slice(3,6)+' *** '+p.slice(-3):'+'+p};
+const chip=(t,k)=>`<span class="chip c-${k}">${esc(t)}</span>`;
+const stK={paid:'g',paid_out:'g',success:'g',pending:'y',tax_pending:'y',failed:'r',refunded:'b',open:'b',finished:'g'};
+const money=a=>{const m={};a.forEach(x=>{const c=x.currency||'KES';m[c]=(m[c]||0)+Number(x.amount||0)});const k=Object.keys(m);return k.length?k.map(c=>c+' '+n0(m[c])).join(' / '):'0'};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200)};
+const banner=m=>{const b=$('#banner');b.textContent=m;b.classList.add('show')};
+const table=(heads,rows,w)=>{const ww=w||heads.map(()=>Math.floor(100/heads.length));return `<div class="table-wrap"><table><thead><tr>${heads.map((h,i)=>`<th style="width:${ww[i]}%">${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${heads.length}" class="empty">Nothing here yet.</td></tr>`}</tbody></table></div>`};
+
+const cfg=window.SUPABASE_CONFIG;
+if(!cfg||String(cfg.url||'').startsWith('PASTE')||String(cfg.anon||'').startsWith('PASTE')){
+  banner('Supabase is not set up yet. Open supabase-config.js and paste your project URL and anon key.');
+}else{
+const sb=window.supabase.createClient(cfg.url, cfg.anon);
+let pay=[],wd=[],matches=[],users=[],bets=[],jp=null,pf='all',bfilt='all',nUsers=null;
+
+async function isAdmin(uid){
+  const {data,error}=await sb.from('admins').select('user_id').eq('user_id',uid).maybeSingle();
+  return !error && !!data;
+}
+
+const {data:{session}}=await sb.auth.getSession();
+if(!session?.user){ location.replace('admin-login.html'); }
+else if(!(await isAdmin(session.user.id))){ await sb.auth.signOut(); location.replace('admin-login.html'); }
+else{
+  const u=session.user;
+  $('#who').textContent=u.email;
+  $('#c-info').innerHTML='Project: <b>'+esc(cfg.url.replace(/^https?:\/\//,'').split('.')[0])+'</b> · Signed in as <b>'+esc(u.email)+'</b>';
+
+  // Nav
+  $$('[data-sec]').forEach(b=>b.onclick=()=>{
+    $$('[data-sec]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    $$('.sec').forEach(s=>s.classList.remove('on'));
+    const id=b.dataset.sec; $('#'+id)?.classList.add('on');
+  });
+  $('#logout').onclick=async()=>{await sb.auth.signOut(); location.replace('admin-login.html')};
+
+  // Live data
+  async function loadPayments(){
+    const {data,error}=await sb.from('payments').select('*').order('created_at',{ascending:false}).limit(100);
+    if(error) return banner('Could not read payments: '+error.message);
+    pay=data||[]; rPay();
+  }
+  async function loadWithdrawals(){
+    const {data,error}=await sb.from('withdrawals').select('*').order('created_at',{ascending:false}).limit(100);
+    if(error) return banner('Could not read withdrawals: '+error.message);
+    wd=data||[]; rWd();
+  }
+  async function loadMatches(){
+    const {data,error}=await sb.from('matches').select('*').order('start_time',{ascending:false}).limit(80);
+    if(error) return banner('Could not read matches: '+error.message);
+    matches=data||[]; rMatches();
+  }
+  async function loadUsers(){
+    const {data,error}=await sb.from('users').select('*').order('created_at',{ascending:false}).limit(200);
+    if(error) return banner('Could not read users: '+error.message);
+    users=data||[]; nUsers=users.length; rUsers(); rOverview();
+  }
+  async function loadBets(){
+    const {data,error}=await sb.from('bets').select('*').order('created_at',{ascending:false}).limit(100);
+    if(error) return banner('Could not read bets: '+error.message);
+    bets=data||[]; rBets();
+  }
+  async function loadJackpot(){
+    const {data,error}=await sb.from('jackpots').select('*').eq('id','current').maybeSingle();
+    if(error) return banner('Could not read jackpot: '+error.message);
+    jp=data||null; rJack();
+  }
+  async function loadSettings(){
+    const {data}=await sb.from('site_config').select('*').eq('id','settings').maybeSingle();
+    if(data){
+      if($('#s-bonus')) $('#s-bonus').value=data.bonus_pct??50;
+      if($('#s-tax')) $('#s-tax').value=data.tax_pct??15;
+      if($('#s-min')) $('#s-min').value=data.min_stake??10;
+      if($('#s-ann')) $('#s-ann').value=data.announcement||'';
+      if($('#s-mnt')) $('#s-mnt').checked=!!data.maintenance;
+    }
+  }
+
+  function rOverview(){
+    const el=$('#ov-stats'); if(!el) return;
+    const pendingPay=pay.filter(x=>x.status==='pending').length;
+    const pendingWd=wd.filter(x=>['pending','tax_pending'].includes(x.status)).length;
+    el.innerHTML=`<div class="stat"><div class="sub">Players</div><div class="big">${nUsers??'-'}</div></div>
+      <div class="stat"><div class="sub">Pending deposits</div><div class="big">${pendingPay}</div></div>
+      <div class="stat"><div class="sub">Pending withdrawals</div><div class="big">${pendingWd}</div></div>
+      <div class="stat"><div class="sub">Open matches</div><div class="big">${matches.filter(m=>m.status==='open').length}</div></div>`;
+  }
+
+  function rPay(){
+    const list=pf==='all'?pay:pay.filter(x=>x.status===pf);
+    const t=$('#pay-table'); if(!t) return;
+    t.innerHTML=table(['Ref','Phone','Amount','Status','Created'],
+      list.map(p=>`<tr><td>${esc(p.id)}</td><td>${mask(p.phone)}</td><td>${esc(p.currency||'KES')} ${n0(p.amount)}</td><td>${chip(p.status,stK[p.status]||'b')}</td><td>${fT(p.created_at)}</td></tr>`),
+      [28,18,18,16,20]);
+  }
+  function rWd(){
+    const t=$('#wd-table'); if(!t) return;
+    t.innerHTML=table(['ID','Phone','Amount','Status','Created'],
+      wd.map(p=>`<tr><td>${esc(String(p.id).slice(0,8))}…</td><td>${mask(p.phone)}</td><td>${esc(p.currency||'KES')} ${n0(p.amount)}</td><td>${chip(p.status,stK[p.status]||'b')}</td><td>${fT(p.created_at)}</td></tr>`),
+      [20,20,18,18,24]);
+  }
+  function rMatches(){
+    const t=$('#m-table'); if(!t) return;
+    t.innerHTML=table(['Match','League','Kick-off','Status','Result'],
+      matches.map(m=>{
+        const act=m.status==='finished'?esc(m.result||'-'):
+          `<button class="btn alt mini" data-res="${esc(m.id)}|1">1</button>
+           <button class="btn alt mini" data-res="${esc(m.id)}|X">X</button>
+           <button class="btn alt mini" data-res="${esc(m.id)}|2">2</button>`;
+        return `<tr><td>${esc(m.home)} v ${esc(m.away)}</td><td>${esc(m.league||'')}</td><td>${fT(m.start_time)}</td><td>${chip(m.status||'open',stK[m.status]||'b')}</td><td>${act}</td></tr>`;
+      }),[30,20,16,12,22]);
+    $$('[data-res]').forEach(b=>b.onclick=async()=>{
+      const [id,k]=b.dataset.res.split('|');
+      if(!confirm('Set the result to '+k+'? Bets on this match will be settled by the server.'))return;
+      const {error}=await sb.from('matches').update({status:'finished',result:k,finished_at:new Date().toISOString()}).eq('id',id);
+      if(error) toast('Could not save: '+error.message); else {toast('Result saved'); loadMatches()}
+    });
+  }
+  function rUsers(){
+    const q=($('#pl-q')?.value||'').trim().toLowerCase();
+    const r=users.filter(u=>!q||String(u.phone||'').includes(q)||String(u.name||'').toLowerCase().includes(q));
+    const t=$('#pl-table'); if(!t) return;
+    t.innerHTML=table(['Phone','Name','Country','Balance','Status','Joined','Action'],
+      r.map(u=>{
+        const sp=u.status==='suspended';
+        return `<tr><td>+${esc(u.phone||'')}</td><td>${esc(u.name||'')}</td><td>${esc(u.country||'')} ${esc(u.currency||'')}</td><td>${esc(u.currency||'KES')} ${n0(u.balance)}</td><td>${chip(sp?'suspended':'active',sp?'r':'g')}</td><td>${fT(u.created_at)}</td><td><button class="btn alt mini" data-sus="${esc(u.id)}|${sp?'active':'suspended'}">${sp?'Activate':'Suspend'}</button></td></tr>`;
+      }),[16,19,13,16,10,14,12]);
+    $$('[data-sus]').forEach(b=>b.onclick=async()=>{
+      const [id,to]=b.dataset.sus.split('|');
+      if(!confirm((to==='suspended'?'Suspend':'Activate')+' this player?'))return;
+      const {error}=await sb.from('users').update({status:to,updated_at:new Date().toISOString()}).eq('id',id);
+      if(error) toast('Could not update: '+error.message); else {toast('Player '+to); loadUsers()}
+    });
+  }
+  function rBets(){
+    const list=bfilt==='all'?bets:bets.filter(x=>x.status===bfilt);
+    const t=$('#b-table'); if(!t) return;
+    t.innerHTML=table(['ID','Stake','Odds','Status','Placed'],
+      list.map(b=>`<tr><td>${esc(String(b.id).slice(0,8))}…</td><td>${n0(b.stake)}</td><td>${n0(b.odds)}</td><td>${chip(b.status,stK[b.status]||'b')}</td><td>${fT(b.created_at)}</td></tr>`),
+      [22,18,18,18,24]);
+  }
+  function rJack(){
+    if(!jp){$('#j-cur').innerHTML='<div class="empty">No jackpot created yet.</div>';$('#j-res').innerHTML='<div class="empty">Create a jackpot first.</div>';return}
+    const fx=jp.fixtures||[];
+    $('#j-cur').innerHTML=`<div style="display:flex;gap:26px;flex-wrap:wrap;align-items:center"><div><div class="sub">Prize</div><div style="font-size:22px;font-weight:800;color:var(--gd)">${n0(jp.prize)}</div></div><div><div class="sub">Entry fee</div><div style="font-size:22px;font-weight:800">${n0(jp.entry_fee)}</div></div><div><div class="sub">Status</div>${chip((jp.status||'open').replace('_',' '),jp.status==='results_published'?'g':'y')}</div></div>`;
+    $('#j-res').innerHTML=jp.status==='results_published'?'<div class="empty">Results are published.</div>':
+      fx.map((f,i)=>`<label>${i+1}. ${esc(f.home)} v ${esc(f.away)}</label><select data-jr="${i}"><option value="">Choose</option><option value="1">1 (Home)</option><option value="X">X (Draw)</option><option value="2">2 (Away)</option></select>`).join('')+
+      '<button class="btn gold" id="j-pub" style="width:100%;margin-top:14px">Publish results</button>';
+    const pb=$('#j-pub'); if(pb) pb.onclick=async()=>{
+      const v=$$('[data-jr]').map(s=>s.value);
+      if(v.length!==fx.length||v.some(x=>!x)) return toast('Choose a result for every game.');
+      if(!confirm('Publish these results? This cannot be undone.'))return;
+      const {error}=await sb.from('jackpots').update({results:v,status:'results_published',published_at:new Date().toISOString()}).eq('id','current');
+      if(error) toast('Could not publish: '+error.message); else {toast('Results published'); loadJackpot()}
+    };
+  }
+
+  // Post match
+  const mp=$('#m-post');
+  if(mp) mp.onclick=async()=>{
+    const lg=$('#m-lg')?.value.trim(),h=$('#m-h')?.value.trim(),a=$('#m-a')?.value.trim(),ko=$('#m-ko')?.value;
+    const o=['#m-1','#m-x','#m-2'].map(s=>Number($(s)?.value));
+    if(!lg||!h||!a||!ko) return toast('Fill in league, both teams and the kick-off time.');
+    if(o.some(x=>!(x>=1.01))) return toast('Odds must be 1.01 or more.');
+    const {error}=await sb.from('matches').insert({
+      sport:'Football', league:lg, home:h, away:a, start_time:new Date(ko).toISOString(), status:'open', result:null,
+      markets:[{name:'1X2',sels:[{label:'1',odds:o[0]},{label:'X',odds:o[1]},{label:'2',odds:o[2]}]}],
+      created_by:u.id
+    });
+    if(error) toast('Could not post: '+error.message);
+    else {['#m-lg','#m-h','#m-a','#m-ko','#m-1','#m-x','#m-2'].forEach(s=>{if($(s))$(s).value=''}); toast('Match posted'); loadMatches()}
+  };
+
+  // Create / update jackpot
+  const jc=$('#j-create');
+  if(jc) jc.onclick=async()=>{
+    const prize=Number($('#j-prize')?.value||300000), fee=Number($('#j-fee')?.value||50);
+    const fixtures=[];
+    for(let i=1;i<=7;i++){
+      const home=$('#jf-h'+i)?.value.trim(), away=$('#jf-a'+i)?.value.trim();
+      if(!home||!away) return toast('Fill in all 7 fixtures.');
+      fixtures.push({id:i,home,away});
+    }
+    const {error}=await sb.from('jackpots').upsert({id:'current',prize,entry_fee:fee,fixtures,results:null,status:'open'});
+    if(error) toast('Could not save jackpot: '+error.message); else {toast('Jackpot saved'); loadJackpot()}
+  };
+
+  // Settings
+  const ss=$('#s-save');
+  if(ss) ss.onclick=async()=>{
+    const row={
+      id:'settings',
+      bonus_pct:Number($('#s-bonus')?.value||50),
+      tax_pct:Number($('#s-tax')?.value||15),
+      min_stake:Number($('#s-min')?.value||10),
+      announcement:$('#s-ann')?.value||'',
+      maintenance:!!$('#s-mnt')?.checked,
+      updated_at:new Date().toISOString()
+    };
+    const {error}=await sb.from('site_config').upsert(row);
+    if(error) toast('Could not save: '+error.message); else toast('Settings saved');
+  };
+
+  // Filters
+  $$('[data-pf]').forEach(b=>b.onclick=()=>{pf=b.dataset.pf; $$('[data-pf]').forEach(x=>x.classList.toggle('on',x.dataset.pf===pf)); rPay()});
+  $$('[data-bf]').forEach(b=>b.onclick=()=>{bfilt=b.dataset.bf; $$('[data-bf]').forEach(x=>x.classList.toggle('on',x.dataset.bf===bfilt)); rBets()});
+  if($('#pl-q')) $('#pl-q').oninput=rUsers;
+
+  // Connection check
+  $('#c-run').onclick=async()=>{
+    const tables=['admins','users','payments','withdrawals','bets','matches','jackpots','jackpot_entries','site_config'];
+    const out=[];
+    for(const t of tables){
+      const {error,count}=await sb.from(t).select('*',{count:'exact',head:true});
+      out.push(`<div>${error? '❌':'✅'} <b>${t}</b> ${error? error.message : '(ok, count '+(count??'?')+')'}</div>`);
+    }
+    $('#c-out').innerHTML=out.join('');
+  };
+
+  // Initial load
+  loadPayments(); loadWithdrawals(); loadMatches(); loadUsers(); loadBets(); loadJackpot(); loadSettings();
+  // light polling
+  setInterval(()=>{loadPayments();loadWithdrawals();loadUsers();},15000);
+}
+}
+</script></body></html>

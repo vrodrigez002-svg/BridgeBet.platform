@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BridgeBet.Platform Admin Login</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b1a2e;--pn:#12263a;--pn2:#0f2036;--bd:#24405f;--tx:#e9eef5;--mu:#8fa3bd;--gr:#14a15a;--gd:#d9b24a;--rd:#e0675f}
+html,body{min-height:100%;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #2a4468;border-radius:8px;background:var(--pn2);min-height:42px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gr)}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px;font-weight:600}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:800;background:var(--gr);color:#04170c;min-height:42px}
+.btn.alt{background:#1b3149;color:var(--tx);border:1px solid #355274}.btn.gold{background:var(--gd);color:#2b2108}.btn:disabled{opacity:.5;pointer-events:none}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.c-g{background:#16351f;color:#6fd07c}.c-y{background:#3a3114;color:#e3c466}.c-r{background:#3d1a1a;color:#f08a82}.c-b{background:#16304f;color:#8fb8f0}
+.err{background:rgba(224,103,95,.12);border:1px solid rgba(224,103,95,.35);color:#f4a6a0;border-radius:10px;padding:11px 13px;font-size:13px;margin:10px 0;display:none}.err.show{display:block}
+.ok{background:rgba(20,161,90,.12);border:1px solid rgba(20,161,90,.35);color:#7be0a8;border-radius:10px;padding:11px 13px;font-size:13px;margin:10px 0;display:none}.ok.show{display:block}
+</style>
+<style>
+body{display:flex;align-items:center;justify-content:center;padding:20px}
+.box{width:100%;max-width:390px}.brand{text-align:center;margin-bottom:22px}
+.logo{width:60px;height:60px;border-radius:16px;margin:0 auto 12px;background:linear-gradient(135deg,#14a15a,#d9b24a);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#04170c}
+.brand h1{font-size:22px;font-weight:900}.brand h1 span{color:var(--gr)}.brand p{color:var(--mu);font-size:13px;margin-top:4px}
+.card{background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:24px}.card h2{font-size:19px;margin-bottom:4px}.card p.d{color:var(--mu);font-size:13px;margin-bottom:6px}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--mu);padding:8px}
+.foot{text-align:center;color:var(--mu);font-size:12px;margin-top:14px}
+</style></head><body>
+<div class="box">
+<div class="brand"><div class="logo">B</div><h1>BridgeBet<span>.Platform</span></h1><p>Admin dashboard</p></div>
+<div class="card">
+<h2>Admin sign in</h2><p class="d">Only accounts listed as admins can enter.</p>
+<div id="err" class="err"></div>
+<label for="em">Email</label><input id="em" type="email" autocomplete="username" placeholder="you@example.com">
+<label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password"><button type="button" id="eye" aria-label="Show password">Show</button></div>
+<button class="btn" id="go" style="width:100%;margin-top:16px">Sign in</button>
+</div>
+<div class="foot">Unauthorised access attempts are not allowed.</div>
+</div>
+<script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const cfg=window.SUPABASE_CONFIG;
+function show(m){const e=$('err');e.textContent=m;e.classList.add('show')}
+if(!cfg||String(cfg.url||'').startsWith('PASTE')||String(cfg.anon||'').startsWith('PASTE')){
+  show('Supabase is not set up yet. Open supabase-config.js and paste your project URL and anon key.');
+  $('go').disabled=true;
+}else{
+  const sb=window.supabase.createClient(cfg.url, cfg.anon);
+  const isAdmin=async uid=>{
+    try{
+      const {data,error}=await sb.from('admins').select('user_id').eq('user_id',uid).maybeSingle();
+      return !error && !!data;
+    }catch(e){return false}
+  };
+  // Already signed in?
+  sb.auth.getSession().then(async ({data:{session}})=>{
+    if(session?.user && await isAdmin(session.user.id)) location.replace('admin-dashboard.html');
+  });
+  async function login(){
+    $('err').classList.remove('show');
+    const email=$('em').value.trim(), pass=$('pw').value;
+    if(!email||!pass) return show('Enter your email and password.');
+    $('go').disabled=true; $('go').textContent='Signing in...';
+    try{
+      const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error) throw error;
+      if(!(await isAdmin(data.user.id))){
+        await sb.auth.signOut();
+        throw new Error('Access denied: this account is not an admin.');
+      }
+      location.replace('admin-dashboard.html');
+    }catch(e){
+      let m=e.message||'Sign-in failed.';
+      if(/Invalid login credentials|invalid_credentials|Email not confirmed/i.test(m)) m='Wrong email or password.';
+      show(m); $('go').disabled=false; $('go').textContent='Sign in';
+    }
+  }
+  $('go').onclick=login;
+  document.addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+}
+$('eye').onclick=()=>{const p=$('pw');const h=p.type==='password';p.type=h?'text':'password';$('eye').textContent=h?'Hide':'Show'};
+</script></body></html>
